@@ -47,6 +47,7 @@ import org.onlab.util.Tools;
 import org.onosproject.cfg.ComponentConfigService;
 import org.onosproject.core.ApplicationId;
 import org.onosproject.core.CoreService;
+import org.onosproject.net.AnnotationKeys;
 import org.onosproject.net.ConnectPoint;
 import org.onosproject.net.Device;
 import org.onosproject.net.DeviceId;
@@ -123,6 +124,11 @@ import static org.slf4j.LoggerFactory.getLogger;
                 MULTIHOMING_ENABLED + ":Boolean=" + MULTIHOMING_ENABLED_DEFAULT,
         })
 public class HostLocationProvider extends AbstractProvider implements HostProvider {
+    // BMv2 uses port 255 as its controller port, but ONOS treats it as numeric.
+    private static final long BMV2_CONTROLLER_PORT = 255;
+    private static final String BMV2_DRIVER = "bmv2";
+    private static final String STRATUM_BMV2_DRIVER = "stratum-bmv2";
+
     private final Logger log = getLogger(getClass());
 
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
@@ -456,6 +462,18 @@ public class HostLocationProvider extends AbstractProvider implements HostProvid
                 MacAddress.BROADCAST.toBytes(), VlanId.NONE.toShort());
     }
 
+    private boolean isBmv2ControllerPort(ConnectPoint connectPoint) {
+        if (connectPoint.port().toLong() != BMV2_CONTROLLER_PORT) {
+            return false;
+        }
+        Device device = deviceService.getDevice(connectPoint.deviceId());
+        if (device == null) {
+            return false;
+        }
+        String driver = device.annotations().value(AnnotationKeys.DRIVER);
+        return BMV2_DRIVER.equals(driver) || STRATUM_BMV2_DRIVER.equals(driver);
+    }
+
     private class InternalHostProvider implements PacketProcessor {
         /**
          * Create or update host information.
@@ -564,7 +582,7 @@ public class HostLocationProvider extends AbstractProvider implements HostProvid
             ConnectPoint heardOn = context.inPacket().receivedFrom();
 
             // If this arrived on control port, bail out.
-            if (heardOn.port().isLogical()) {
+            if (heardOn.port().isLogical() || isBmv2ControllerPort(heardOn)) {
                 return;
             }
 
