@@ -53,6 +53,7 @@ import org.onosproject.cfg.ComponentConfigAdapter;
 import org.onosproject.core.ApplicationId;
 import org.onosproject.core.CoreService;
 import org.onosproject.core.DefaultApplicationId;
+import org.onosproject.net.AnnotationKeys;
 import org.onosproject.net.config.Config;
 import org.onosproject.net.config.NetworkConfigRegistryAdapter;
 import org.onosproject.net.config.NetworkConfigServiceAdapter;
@@ -60,6 +61,7 @@ import org.onosproject.net.intf.Interface;
 import org.onosproject.net.intf.InterfaceListener;
 import org.onosproject.net.intf.InterfaceService;
 import org.onosproject.net.ConnectPoint;
+import org.onosproject.net.DefaultAnnotations;
 import org.onosproject.net.DefaultDevice;
 import org.onosproject.net.DefaultHost;
 import org.onosproject.net.DefaultPort;
@@ -371,6 +373,23 @@ public class HostLocationProviderTest {
         TestTools.assertAfter(ASSERTION_DELAY, () -> assertThat(descr.vlan(), is(VLAN)));
     }
 
+    @Test
+    public void ignoreBmv2ControllerPort() {
+        deviceService.device = new DefaultDevice(PROVIDER_ID, deviceId(DEV1), SWITCH,
+                "p4.org", "master", "master", "", new ChassisId(0L),
+                DefaultAnnotations.builder().set(AnnotationKeys.DRIVER, "bmv2").build());
+        testProcessor.process(new TestArpPacketContext(DEV1, 255));
+        TestTools.assertAfter(ASSERTION_DELAY, () -> assertThat("No host expected from controller port",
+                providerService.descriptions.size(), is(0)));
+    }
+
+    @Test
+    public void receiveArpOnPhysicalPort255() {
+        testProcessor.process(new TestArpPacketContext(DEV1, 255));
+        TestTools.assertAfter(ASSERTION_DELAY, () -> assertThat("Host expected on physical port 255",
+                providerService.descriptions.size(), is(1)));
+    }
+
     /**
      * When receiving IPv4, updates location only.
      */
@@ -665,10 +684,16 @@ public class HostLocationProviderTest {
      */
     private class TestArpPacketContext extends PacketContextAdapter {
         private final String deviceId;
+        private final long port;
 
         public TestArpPacketContext(String deviceId) {
+            this(deviceId, INPORT);
+        }
+
+        public TestArpPacketContext(String deviceId, long port) {
             super(0, null, null, false);
             this.deviceId = deviceId;
+            this.port = port;
         }
 
         @Override
@@ -686,7 +711,7 @@ public class HostLocationProviderTest {
                     .setDestinationMACAddress(BCMAC)
                     .setPayload(arp);
             ConnectPoint receivedFrom = new ConnectPoint(deviceId(deviceId),
-                                                         portNumber(INPORT));
+                                                         portNumber(port));
             return new DefaultInboundPacket(receivedFrom, eth,
                                             ByteBuffer.wrap(eth.serialize()));
         }
@@ -1153,10 +1178,16 @@ public class HostLocationProviderTest {
 
     private class TestDeviceService extends DeviceServiceAdapter {
         private DeviceListener listener;
+        private Device device;
 
         @Override
         public void addListener(DeviceListener listener) {
             this.listener = listener;
+        }
+
+        @Override
+        public Device getDevice(DeviceId deviceId) {
+            return device;
         }
 
         @Override
