@@ -526,7 +526,8 @@ public class OpenRoadmDeviceDescription extends OpenRoadmNetconfHandlerBehaviour
             List<HierarchicalConfiguration> connectionPorts =
                 degree.configurationsAt("connection-ports");
             if (connectionPorts.size() == 0) {
-                log.warn("[OPENROADM] Device {} there are not connection-ports for degree-number {}", did(), degreeNumber);
+                log.warn("[OPENROADM] Device {} there are not connection-ports for degree-number {}",
+                        did(), degreeNumber);
             }
             for (HierarchicalConfiguration cport : connectionPorts) {
                 int portIndex = cport.getInt("index", 0);

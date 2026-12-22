@@ -164,8 +164,23 @@ public class OpticalIntentsWebResource extends AbstractWebResource {
                 throw new IllegalArgumentException(JSON_INVALID);
             }
 
-            //Write the configured value in the intent object
-            ((OpticalConnectivityIntent) intent).targetOutputPower = Optional.of(outputTargetPower);
+            //Write the configured value in a new immutable intent object
+            OpticalConnectivityIntent original = (OpticalConnectivityIntent) intent;
+            OpticalConnectivityIntent updated = OpticalConnectivityIntent.builder()
+                    .appId(original.appId())
+                    .key(original.key())
+                    .src(original.getSrc())
+                    .dst(original.getDst())
+                    .signalType(original.getSignalType())
+                    .bidirectional(original.isBidirectional())
+                    .ochSignal(original.ochSignal())
+                    .suggestedPath(original.suggestedPath())
+                    .priority(original.priority())
+                    .resourceGroup(original.resourceGroup())
+                    .operationalMode(original.operationalMode())
+                    .targetOutputPower(Optional.of(outputTargetPower))
+                    .build();
+            intentService.submit(updated);
 
         } else {
             throw new IllegalArgumentException("Specified intent is not of type OpticalConnectivityIntent");
@@ -274,8 +289,23 @@ public class OpticalIntentsWebResource extends AbstractWebResource {
                 throw new IllegalArgumentException(JSON_INVALID);
             }
 
-            //Write the configured value in the intent object
-            ((OpticalConnectivityIntent) intent).operationalMode = Optional.of(opMode);
+            //Write the configured value in a new immutable intent object
+            OpticalConnectivityIntent original = (OpticalConnectivityIntent) intent;
+            OpticalConnectivityIntent updated = OpticalConnectivityIntent.builder()
+                    .appId(original.appId())
+                    .key(original.key())
+                    .src(original.getSrc())
+                    .dst(original.getDst())
+                    .signalType(original.getSignalType())
+                    .bidirectional(original.isBidirectional())
+                    .ochSignal(original.ochSignal())
+                    .suggestedPath(original.suggestedPath())
+                    .priority(original.priority())
+                    .resourceGroup(original.resourceGroup())
+                    .operationalMode(Optional.of(opMode))
+                    .targetOutputPower(original.targetOutputPower())
+                    .build();
+            intentService.submit(updated);
 
         } else {
             throw new IllegalArgumentException("Specified intent is not of type OpticalConnectivityIntent");
@@ -356,13 +386,13 @@ public class OpticalIntentsWebResource extends AbstractWebResource {
                 objectNode.put("srcName", srcDeviceName);
                 objectNode.put("dstName", dstDeviceName);
 
-                if (opticalConnectivityIntent.operationalMode.isPresent()) {
-                    objectNode.put("operationalMode", opticalConnectivityIntent.operationalMode.get().modeId);
+                if (opticalConnectivityIntent.operationalMode().isPresent()) {
+                    objectNode.put("operationalMode", opticalConnectivityIntent.operationalMode().get().modeId);
                 } else {
                     objectNode.put("operationalMode", "unknown");
                 }
-                if (opticalConnectivityIntent.targetOutputPower.isPresent()) {
-                    objectNode.put("targetOutputPower", opticalConnectivityIntent.targetOutputPower.get());
+                if (opticalConnectivityIntent.targetOutputPower().isPresent()) {
+                    objectNode.put("targetOutputPower", opticalConnectivityIntent.targetOutputPower().get());
                 } else {
                     objectNode.put("targetOutputPower", "unknown");
                 }
@@ -624,7 +654,7 @@ public class OpticalIntentsWebResource extends AbstractWebResource {
     }
 
     private boolean isOdd(int n) {
-        if (n%2 != 0) {
+        if (n % 2 != 0) {
             return true;
         }
         return false;

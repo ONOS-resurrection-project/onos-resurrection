@@ -1,29 +1,31 @@
+/*
+ * Copyright 2025-present Open Networking Foundation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package org.onosproject.net.optical.rest;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import org.onlab.graph.ScalarWeight;
-import org.onosproject.core.ApplicationId;
-import org.onosproject.core.CoreService;
-import org.onosproject.net.ChannelSpacing;
 import org.onosproject.net.ConnectPoint;
-import org.onosproject.net.DefaultPath;
 import org.onosproject.net.Device;
 import org.onosproject.net.Direction;
-import org.onosproject.net.GridType;
-import org.onosproject.net.Link;
 import org.onosproject.net.ModulationScheme;
-import org.onosproject.net.OchSignal;
 import org.onosproject.net.OcOperationalMode;
 import org.onosproject.net.optical.ocopmode.OcOperationalModesManager;
 import org.onosproject.net.behaviour.ModulationConfig;
 import org.onosproject.net.behaviour.PowerConfig;
 import org.onosproject.net.device.DeviceService;
-import org.onosproject.net.intent.Intent;
-import org.onosproject.net.intent.Key;
-import org.onosproject.net.link.LinkService;
-import org.onosproject.net.optical.json.OchSignalCodec;
 import org.onosproject.rest.AbstractWebResource;
 import org.slf4j.Logger;
 
@@ -38,13 +40,9 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.onlab.util.Tools.nullIsIllegal;
-import static org.onlab.util.Tools.nullIsNotFound;
 import static org.onlab.util.Tools.readTreeFromStream;
-import static org.onosproject.net.optical.util.OpticalIntentUtility.createExplicitOpticalIntent;
 import static org.slf4j.LoggerFactory.getLogger;
 
 /**
@@ -119,6 +117,7 @@ public class OperationalModesWebResource extends AbstractWebResource {
     /**
      * Configure the specified operational mode on a pair of transceivers from JSON request.
      *
+     * @param stream input JSON
      * @return ok
      * @onos.rsModel ConfigureOpMode
      */
@@ -141,6 +140,7 @@ public class OperationalModesWebResource extends AbstractWebResource {
     /**
      * Configure the specified output power on a pair of transceivers from JSON request.
      *
+     * @param stream input JSON
      * @return ok
      * @onos.rsModel ConfigureOutputPower
      */

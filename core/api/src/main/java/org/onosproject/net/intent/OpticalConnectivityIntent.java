@@ -43,8 +43,8 @@ public final class OpticalConnectivityIntent extends Intent {
     private final Optional<OchSignal> ochSignal;
     private final Optional<Path> suggestedPath;
 
-    public Optional<OcOperationalMode> operationalMode = Optional.empty();
-    public Optional<Double> targetOutputPower = Optional.empty();
+    private final Optional<OcOperationalMode> operationalMode;
+    private final Optional<Double> targetOutputPower;
 
     /**
      * Creates an optical connectivity intent between the specified
@@ -71,6 +71,39 @@ public final class OpticalConnectivityIntent extends Intent {
                                         Optional<Path> suggestedPath,
                                         int priority,
                                         ResourceGroup resourceGroup) {
+        this(appId, key, src, dst, signalType, isBidirectional, ochSignal, suggestedPath,
+             priority, resourceGroup, Optional.empty(), Optional.empty());
+    }
+
+    /**
+     * Creates an optical connectivity intent between the specified
+     * connection points with optional operational mode and target output power.
+     *
+     * @param appId application identification
+     * @param key intent key
+     * @param src the source transponder port
+     * @param dst the destination transponder port
+     * @param signalType signal type
+     * @param isBidirectional indicates if intent is unidirectional
+     * @param ochSignal optional OCh signal
+     * @param suggestedPath optional suggested path
+     * @param priority priority to use for flows from this intent
+     * @param resourceGroup resource group of this intent
+     * @param operationalMode optional operational mode
+     * @param targetOutputPower optional target output power
+     */
+    protected OpticalConnectivityIntent(ApplicationId appId,
+                                        Key key,
+                                        ConnectPoint src,
+                                        ConnectPoint dst,
+                                        OduSignalType signalType,
+                                        boolean isBidirectional,
+                                        Optional<OchSignal> ochSignal,
+                                        Optional<Path> suggestedPath,
+                                        int priority,
+                                        ResourceGroup resourceGroup,
+                                        Optional<OcOperationalMode> operationalMode,
+                                        Optional<Double> targetOutputPower) {
         super(appId, key, Collections.emptyList(), priority, resourceGroup);
         this.src = checkNotNull(src);
         this.dst = checkNotNull(dst);
@@ -78,6 +111,8 @@ public final class OpticalConnectivityIntent extends Intent {
         this.isBidirectional = isBidirectional;
         this.ochSignal = ochSignal;
         this.suggestedPath = suggestedPath;
+        this.operationalMode = checkNotNull(operationalMode);
+        this.targetOutputPower = checkNotNull(targetOutputPower);
     }
 
     /**
@@ -100,6 +135,8 @@ public final class OpticalConnectivityIntent extends Intent {
         private boolean isBidirectional;
         private Optional<OchSignal> ochSignal = Optional.empty();
         private Optional<Path> suggestedPath = Optional.empty();
+        private Optional<OcOperationalMode> operationalMode = Optional.empty();
+        private Optional<Double> targetOutputPower = Optional.empty();
 
         @Override
         public Builder appId(ApplicationId appId) {
@@ -188,6 +225,28 @@ public final class OpticalConnectivityIntent extends Intent {
         }
 
         /**
+         * Sets the operational mode of the intent.
+         *
+         * @param operationalMode optional operational mode
+         * @return this builder
+         */
+        public Builder operationalMode(Optional<OcOperationalMode> operationalMode) {
+            this.operationalMode = operationalMode;
+            return this;
+        }
+
+        /**
+         * Sets the target output power of the intent.
+         *
+         * @param targetOutputPower optional target output power
+         * @return this builder
+         */
+        public Builder targetOutputPower(Optional<Double> targetOutputPower) {
+            this.targetOutputPower = targetOutputPower;
+            return this;
+        }
+
+        /**
          * Builds an optical connectivity intent from the accumulated parameters.
          *
          * @return point to point intent
@@ -204,7 +263,9 @@ public final class OpticalConnectivityIntent extends Intent {
                     ochSignal,
                     suggestedPath,
                     priority,
-                    resourceGroup
+                    resourceGroup,
+                    operationalMode,
+                    targetOutputPower
             );
         }
     }
@@ -220,6 +281,8 @@ public final class OpticalConnectivityIntent extends Intent {
         this.isBidirectional = false;
         this.ochSignal = null;
         this.suggestedPath = null;
+        this.operationalMode = Optional.empty();
+        this.targetOutputPower = Optional.empty();
     }
 
     /**
@@ -275,6 +338,24 @@ public final class OpticalConnectivityIntent extends Intent {
      */
     public Optional<Path> suggestedPath() {
         return suggestedPath;
+    }
+
+    /**
+     * Returns the optional operational mode of the intent.
+     *
+     * @return optional operational mode
+     */
+    public Optional<OcOperationalMode> operationalMode() {
+        return operationalMode;
+    }
+
+    /**
+     * Returns the optional target output power of the intent.
+     *
+     * @return optional target output power
+     */
+    public Optional<Double> targetOutputPower() {
+        return targetOutputPower;
     }
 
     @Override

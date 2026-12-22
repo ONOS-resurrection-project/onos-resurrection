@@ -16,11 +16,14 @@
 
 package org.onosproject.net.optical.rest;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.Lists;
-import org.onosproject.net.*;
+import org.onosproject.net.AnnotationKeys;
+import org.onosproject.net.ConnectPoint;
+import org.onosproject.net.Device;
+import org.onosproject.net.DeviceId;
+import org.onosproject.net.Port;
 import org.onosproject.net.config.NetworkConfigService;
 import org.onosproject.net.config.basics.DeviceAnnotationConfig;
 import org.onosproject.net.config.basics.PortAnnotationConfig;
@@ -28,7 +31,6 @@ import org.onosproject.net.device.DeviceService;
 import org.onosproject.net.topology.ClusterId;
 import org.onosproject.net.topology.TopologyService;
 import org.onosproject.rest.AbstractWebResource;
-import org.onosproject.net.OcOperationalMode;
 import org.onosproject.net.optical.ocopmode.OcOperationalModesManager;
 import org.slf4j.Logger;
 
@@ -57,12 +59,12 @@ public class OpticalNodesWebResource extends AbstractWebResource {
 
     private static final Logger log = getLogger(OpticalNodesWebResource.class);
 
-    private static final Set<String> allowedFields = new HashSet<>(Arrays.asList(
+    private static final Set<String> ALLOWED_FIELDS = new HashSet<>(Arrays.asList(
             "id", "type", "annotations"));
-    private static final Set<String> allowedAnnotationKeysNodes = new HashSet<>(Arrays.asList(
+    private static final Set<String> ALLOWED_ANNOTATION_KEYS_NODES = new HashSet<>(Arrays.asList(
             AnnotationKeys.OPENCONFIG_OP_MODE));
 
-    private static final Set<String> allowedAnnotationKeysPorts = new HashSet<>(Arrays.asList(
+    private static final Set<String> ALLOWED_ANNOTATION_KEYS_PORTS = new HashSet<>(Arrays.asList(
             AnnotationKeys.INTERDOMAIN_CONNECT_POINT,
             AnnotationKeys.INCOMING_INTERDOMAIN_LINK,
             AnnotationKeys.OUTGOING_INTERDOMAIN_LINK));
@@ -99,13 +101,13 @@ public class OpticalNodesWebResource extends AbstractWebResource {
                     (device.type() == Device.Type.OPTICAL_AMPLIFIER) ||
                     (device.type() == Device.Type.OTN)) {
 
-                ObjectNode objectNodeDevice = encode(device,Device.class);
+                ObjectNode objectNodeDevice = encode(device, Device.class);
 
                 Iterator<String> fieldNames = objectNodeDevice.fieldNames();
                 while (fieldNames.hasNext()) {
                     String fieldName = fieldNames.next();
 
-                    if (!allowedFields.contains(fieldName)) {
+                    if (!ALLOWED_FIELDS.contains(fieldName)) {
                         fieldNames.remove();
                     }
                 }
@@ -134,7 +136,7 @@ public class OpticalNodesWebResource extends AbstractWebResource {
                                  @QueryParam("key") String key,
                                  @QueryParam("value") String value) {
 
-        if (!allowedAnnotationKeysNodes.contains(key)) {
+        if (!ALLOWED_ANNOTATION_KEYS_NODES.contains(key)) {
             throw new IllegalArgumentException("Specified key is not valid to annotate an optical device.");
         }
 
@@ -167,7 +169,7 @@ public class OpticalNodesWebResource extends AbstractWebResource {
     public Response annotateNodes(@QueryParam("key") String key,
                                   @QueryParam("value") String value) {
 
-        if (!allowedAnnotationKeysNodes.contains(key)) {
+        if (!ALLOWED_ANNOTATION_KEYS_NODES.contains(key)) {
             throw new IllegalArgumentException("Specified key is not valid to annotate an optical device.");
         }
 
@@ -231,7 +233,7 @@ public class OpticalNodesWebResource extends AbstractWebResource {
                                  @QueryParam("key") String key,
                                  @QueryParam("value") String value) {
 
-        if (!allowedAnnotationKeysPorts.contains(key)) {
+        if (!ALLOWED_ANNOTATION_KEYS_PORTS.contains(key)) {
             throw new IllegalArgumentException("Specified key is not valid to annotate an optical port.");
         }
         NetworkConfigService netcfgService = get(NetworkConfigService.class);
@@ -276,7 +278,7 @@ public class OpticalNodesWebResource extends AbstractWebResource {
 
         //Check if all specified opmodes are known by the manager
         String[] opModesString = opModes.split(",");
-        for(String mode: opModesString) {
+        for (String mode: opModesString) {
             if (!manager.isRegisteredMode(Integer.valueOf(mode))) {
                 return Response.notModified("Specified op-modes are not registered").build();
             }

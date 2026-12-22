@@ -81,7 +81,7 @@ public class OpticalLinksWebResource extends AbstractWebResource  {
 
     private static final ProviderId PID = new ProviderId("rest", "org.onosproject.optical-rest");
 
-    private static final Set<String> allowedKeys = new HashSet<>(Arrays.asList(
+    private static final Set<String> ALLOWED_KEYS = new HashSet<>(Arrays.asList(
             AnnotationKeys.FIBER_LENGTH,
             AnnotationKeys.FIBER_DISPERSION,
             AnnotationKeys.FIBER_DISPERSION_SLOPE,
@@ -89,7 +89,7 @@ public class OpticalLinksWebResource extends AbstractWebResource  {
             AnnotationKeys.FIBER_PMD,
             AnnotationKeys.FIBER_EFFECTIVE_AREA));
 
-    private static final Random randomGenerator = new Random();
+    private static final Random RANDOM_GENERATOR = new Random();
 
     @Context
     private UriInfo uriInfo;
@@ -116,7 +116,7 @@ public class OpticalLinksWebResource extends AbstractWebResource  {
 
             if (link.type() == Link.Type.OPTICAL) {
                 LinkCodec linkCodec = new LinkCodec();
-                ObjectNode linkObjectNode = linkCodec.encode(link,this);
+                ObjectNode linkObjectNode = linkCodec.encode(link, this);
 
                 ObjectNode lBand = mapper().createObjectNode();
                 ObjectNode cBand = mapper().createObjectNode();
@@ -294,7 +294,7 @@ public class OpticalLinksWebResource extends AbstractWebResource  {
 
             if (link.type() == Link.Type.OPTICAL) {
                 LinkCodec linkCodec = new LinkCodec();
-                ObjectNode objectNode = linkCodec.encode(link,this);
+                ObjectNode objectNode = linkCodec.encode(link, this);
 
                 arrayLinks.add(objectNode);
             }
@@ -322,7 +322,7 @@ public class OpticalLinksWebResource extends AbstractWebResource  {
                                  @QueryParam("key") String key,
                                  @QueryParam("value") String value) {
 
-        if (!allowedKeys.contains(value)) {
+        if (!ALLOWED_KEYS.contains(value)) {
             throw new IllegalArgumentException("Specified key is not valid to annotate an optical link.");
         }
 
@@ -359,7 +359,7 @@ public class OpticalLinksWebResource extends AbstractWebResource  {
     public Response annotateLinks(@QueryParam("key") String key,
                                  @QueryParam("value") String value) {
 
-        if (!allowedKeys.contains(value)) {
+        if (!ALLOWED_KEYS.contains(value)) {
             throw new IllegalArgumentException("Specified key is not valid to annotate an optical link.");
         }
 
@@ -417,7 +417,7 @@ public class OpticalLinksWebResource extends AbstractWebResource  {
                 RestLinkProvider provider = new RestLinkProvider();
                 LinkProviderService providerService = registry.register(provider);
 
-                int value = min + randomGenerator.nextInt(max - min + 1);
+                int value = min + RANDOM_GENERATOR.nextInt(max - min + 1);
 
                 try {
                     providerService.linkDetected(description(link, AnnotationKeys.FIBER_LENGTH, String.valueOf(value)));
@@ -445,7 +445,7 @@ public class OpticalLinksWebResource extends AbstractWebResource  {
         Set<OchSignal> ochSignals = resourceService.getAvailableResourceValues(resourceId, OchSignal.class);
 
         if (band.isPresent()) {
-            ochSignals= ochSignals.stream()
+            ochSignals = ochSignals.stream()
                     .filter(x -> OpticalBandUtils.computeOpticalBand(x).equals(band.get()))
                     .collect(Collectors.toSet());
         }

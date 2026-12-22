@@ -35,7 +35,10 @@ import org.onosproject.net.OcOperationalMode;
 import org.onosproject.net.optical.ocopmode.OcOperationalModesManager;
 import org.slf4j.Logger;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 

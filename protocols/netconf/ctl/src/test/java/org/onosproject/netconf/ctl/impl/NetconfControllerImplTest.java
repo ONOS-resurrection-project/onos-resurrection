@@ -209,14 +209,14 @@ public class NetconfControllerImplTest {
     @Test
     public void testActivate() {
         assertEquals("Incorrect NetConf connect timeout, should be default",
-                     5, ctrl.netconfConnectTimeout);
+                     NETCONF_CONNECT_TIMEOUT_DEFAULT, ctrl.netconfConnectTimeout);
         assertEquals("Incorrect NetConf reply timeout, should be default",
-                     5, ctrl.netconfReplyTimeout);
+                     NETCONF_REPLY_TIMEOUT_DEFAULT, ctrl.netconfReplyTimeout);
         ctrl.activate(null);
         assertEquals("Incorrect NetConf connect timeout, should be default",
-                     5, ctrl.netconfConnectTimeout);
+                     NETCONF_CONNECT_TIMEOUT_DEFAULT, ctrl.netconfConnectTimeout);
         assertEquals("Incorrect NetConf reply timeout, should be default",
-                     5, ctrl.netconfReplyTimeout);
+                     NETCONF_REPLY_TIMEOUT_DEFAULT, ctrl.netconfReplyTimeout);
     }
 
     /**
@@ -225,9 +225,9 @@ public class NetconfControllerImplTest {
     @Test
     public void testModified() {
         assertEquals("Incorrect NetConf connect timeout, should be default",
-                     5, ctrl.netconfConnectTimeout);
+                     NETCONF_CONNECT_TIMEOUT_DEFAULT, ctrl.netconfConnectTimeout);
         assertEquals("Incorrect NetConf session timeout, should be default",
-                     5, ctrl.netconfReplyTimeout);
+                     NETCONF_REPLY_TIMEOUT_DEFAULT, ctrl.netconfReplyTimeout);
         ctrl.modified(context);
         assertEquals("Incorrect NetConf connect timeout, should be default",
                      2, ctrl.netconfConnectTimeout);

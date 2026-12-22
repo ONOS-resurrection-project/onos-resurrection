@@ -19,8 +19,27 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import org.onosproject.net.*;
-import org.onosproject.net.intent.*;
+import org.onosproject.net.AnnotationKeys;
+import org.onosproject.net.Annotations;
+import org.onosproject.net.ChannelSpacing;
+import org.onosproject.net.ConnectPoint;
+import org.onosproject.net.DefaultAnnotations;
+import org.onosproject.net.DefaultLink;
+import org.onosproject.net.DefaultOchSignalComparator;
+import org.onosproject.net.DefaultPath;
+import org.onosproject.net.Device;
+import org.onosproject.net.DeviceId;
+import org.onosproject.net.GridType;
+import org.onosproject.net.Link;
+import org.onosproject.net.OchSignal;
+import org.onosproject.net.OchSignalType;
+import org.onosproject.net.Path;
+import org.onosproject.net.Port;
+import org.onosproject.net.intent.Intent;
+import org.onosproject.net.intent.IntentCompiler;
+import org.onosproject.net.intent.IntentExtensionService;
+import org.onosproject.net.intent.OpticalPathIntent;
+import org.onosproject.net.intent.OpticalRoadmIntent;
 import org.onosproject.net.optical.OmsPort;
 import org.onosproject.net.intent.OpticalConnectivityIntent;
 import org.onosproject.net.resource.Resource;
@@ -56,7 +75,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static org.onosproject.net.optical.device.OpticalDeviceServiceView.opticalView;
 
 /**
@@ -135,7 +153,8 @@ public class OpticalConnectivityIntentCompiler implements IntentCompiler<Optical
 
             if (!Stream.of(srcPortResource, dstPortResource).allMatch(resourceService::isAvailable)) {
                 log.error("Ports OCH for the intent are not available. Intent: {}", intent);
-                throw new OpticalIntentCompilationException("Ports for the intent are not available. Intent: " + intent);
+                throw new OpticalIntentCompilationException(
+                        "Ports for the intent are not available. Intent: " + intent);
             }
             ochPortResources.add(srcPortResource);
             ochPortResources.add(dstPortResource);
@@ -171,7 +190,8 @@ public class OpticalConnectivityIntentCompiler implements IntentCompiler<Optical
             } else {
                 log.error("This request do not include a suggested lambda");
                 //TODO use findCommonLambdas to support this case
-                throw new OpticalIntentCompilationException("This path has not a suggested lambda for intent " + intent);
+                throw new OpticalIntentCompilationException(
+                        "This path has not a suggested lambda for intent " + intent);
             }
 
             if (attempt) {

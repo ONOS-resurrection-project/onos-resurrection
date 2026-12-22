@@ -19,7 +19,11 @@ package org.onosproject.drivers.odtn.openroadm;
 
 import java.util.Set;
 
-import org.onosproject.net.*;
+import org.onosproject.net.ChannelSpacing;
+import org.onosproject.net.GridType;
+import org.onosproject.net.OchSignal;
+import org.onosproject.net.Port;
+import org.onosproject.net.PortNumber;
 
 import org.onosproject.net.device.DeviceService;
 import org.slf4j.Logger;

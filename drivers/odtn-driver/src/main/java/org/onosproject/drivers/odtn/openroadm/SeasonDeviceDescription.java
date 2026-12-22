@@ -1,3 +1,18 @@
+/*
+ * Copyright 2025-present Open Networking Foundation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package org.onosproject.drivers.odtn.openroadm;
 
 import com.google.common.collect.ImmutableList;
@@ -5,9 +20,12 @@ import org.apache.commons.configuration.HierarchicalConfiguration;
 import org.apache.commons.configuration.XMLConfiguration;
 import org.apache.commons.configuration.tree.xpath.XPathExpressionEngine;
 import org.onlab.packet.ChassisId;
-import org.onlab.util.Frequency;
 import org.onosproject.drivers.utilities.XmlConfigParser;
-import org.onosproject.net.*;
+import org.onosproject.net.ChannelSpacing;
+import org.onosproject.net.DefaultAnnotations;
+import org.onosproject.net.OchSignal;
+import org.onosproject.net.OduSignalType;
+import org.onosproject.net.PortNumber;
 import org.onosproject.net.device.DefaultDeviceDescription;
 import org.onosproject.net.device.DeviceDescription;
 import org.onosproject.net.device.DeviceDescriptionDiscovery;
@@ -525,7 +543,8 @@ public class SeasonDeviceDescription extends OpenRoadmNetconfHandlerBehaviour
      * one-digit numbers (actually, only port index needs to be single digit and
      * this assumption is assured by what stated in the model:
      *     OpenROADM Device model 2.2 (line 675):
-     *        (connection-ports) description "Port associated with degree: One if bi-directional; two if uni-directional"
+     *        (connection-ports) description "Port associated with degree:
+     *        One if bi-directional; two if uni-directional"
      * If digits are A and B, to have a number in the form AB (i.e. 11, 12, 21,
      * 31, 42, ...) A must be multiplied by 10.
      *
@@ -569,7 +588,8 @@ public class SeasonDeviceDescription extends OpenRoadmNetconfHandlerBehaviour
             List<HierarchicalConfiguration> connectionPorts =
                     degree.configurationsAt("connection-ports");
             if (connectionPorts.size() == 0) {
-                log.warn("[OPENROADM] Device {} there are not connection-ports for degree-number {}", did(), degreeNumber);
+                log.warn("[OPENROADM] Device {} there are not connection-ports for degree-number {}",
+                        did(), degreeNumber);
             }
             for (HierarchicalConfiguration cport : connectionPorts) {
                 int portIndex = cport.getInt("index", 0);
@@ -810,13 +830,19 @@ public class SeasonDeviceDescription extends OpenRoadmNetconfHandlerBehaviour
         annotations.put(AnnotationKeys.OPENROADM_CIRCUIT_PACK_NAME, circuitPackName);
         annotations.put(org.onosproject.net.AnnotationKeys.PORT_NAME, portName);
         annotations.put(AnnotationKeys.OPENROADM_PORT_NAME, portName);
-        annotations.put(AnnotationKeys.OPENROADM_PARTNER_CIRCUIT_PACK_NAME, port.getString("partner-port/circuit-pack-name", ""));
+        annotations.put(AnnotationKeys.OPENROADM_PARTNER_CIRCUIT_PACK_NAME,
+                port.getString("partner-port/circuit-pack-name", ""));
         annotations.put(AnnotationKeys.OPENROADM_PARTNER_PORT_NAME, port.getString("partner-port/port-name", ""));
-        annotations.put(AnnotationKeys.OPENROADM_LOGICAL_CONNECTION_POINT, port.getString("logical-connection-point", ""));
-        annotations.put(AnnotationKeys.OPENROADM_PORT_POWER_CAP_MIN_RX, port.getString("roadm-port/port-power-capability-min-rx", ""));
-        annotations.put(AnnotationKeys.OPENROADM_PORT_POWER_CAP_MIN_TX, port.getString("roadm-port/port-power-capability-min-tx", ""));
-        annotations.put(AnnotationKeys.OPENROADM_PORT_POWER_CAP_MAX_RX, port.getString("roadm-port/port-power-capability-max-rx", ""));
-        annotations.put(AnnotationKeys.OPENROADM_PORT_POWER_CAP_MAX_TX, port.getString("roadm-port/port-power-capability-max-tx", ""));
+        annotations.put(AnnotationKeys.OPENROADM_LOGICAL_CONNECTION_POINT,
+                port.getString("logical-connection-point", ""));
+        annotations.put(AnnotationKeys.OPENROADM_PORT_POWER_CAP_MIN_RX,
+                port.getString("roadm-port/port-power-capability-min-rx", ""));
+        annotations.put(AnnotationKeys.OPENROADM_PORT_POWER_CAP_MIN_TX,
+                port.getString("roadm-port/port-power-capability-min-tx", ""));
+        annotations.put(AnnotationKeys.OPENROADM_PORT_POWER_CAP_MAX_RX,
+                port.getString("roadm-port/port-power-capability-max-rx", ""));
+        annotations.put(AnnotationKeys.OPENROADM_PORT_POWER_CAP_MAX_TX,
+                port.getString("roadm-port/port-power-capability-max-tx", ""));
 
         // Annotate the reverse port, this is needed for bidir intents
         // (Partner port is present in the datastore only for

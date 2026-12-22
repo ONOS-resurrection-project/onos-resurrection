@@ -1,31 +1,36 @@
+/*
+ * Copyright 2025-present Open Networking Foundation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package org.onosproject.drivers.odtn.openconfig;
 
 import com.google.common.collect.ImmutableList;
-import org.apache.commons.configuration.HierarchicalConfiguration;
 import org.onlab.util.Frequency;
 import org.onlab.util.Spectrum;
 import org.onosproject.drivers.odtn.impl.DeviceConnectionCache;
 import org.onosproject.drivers.odtn.impl.FlowRuleParser;
-import org.onosproject.drivers.utilities.XmlConfigParser;
 import org.onosproject.net.ChannelSpacing;
 import org.onosproject.net.DeviceId;
 import org.onosproject.net.GridType;
 import org.onosproject.net.OchSignal;
-import org.onosproject.net.OchSignalType;
 import org.onosproject.net.PortNumber;
 import org.onosproject.net.device.DeviceService;
 import org.onosproject.net.driver.AbstractHandlerBehaviour;
 import org.onosproject.net.flow.DefaultFlowEntry;
-import org.onosproject.net.flow.DefaultFlowRule;
-import org.onosproject.net.flow.DefaultTrafficSelector;
-import org.onosproject.net.flow.DefaultTrafficTreatment;
 import org.onosproject.net.flow.FlowEntry;
 import org.onosproject.net.flow.FlowRule;
 import org.onosproject.net.flow.FlowRuleProgrammable;
-import org.onosproject.net.flow.TrafficSelector;
-import org.onosproject.net.flow.TrafficTreatment;
-import org.onosproject.net.flow.criteria.Criteria;
-import org.onosproject.net.flow.instructions.Instructions;
 import org.onosproject.netconf.DatastoreId;
 import org.onosproject.netconf.NetconfController;
 import org.onosproject.netconf.NetconfException;
@@ -41,7 +46,6 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathFactory;
-import java.io.ByteArrayInputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -51,7 +55,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static org.onosproject.drivers.odtn.openconfig.PhoenixTerminalDeviceDiscovery.phoenixPortName;
 import static org.onosproject.drivers.odtn.openconfig.PhoenixTerminalDeviceDiscovery.phoenixPortNumber;
 import static org.onosproject.drivers.odtn.openconfig.PhoenixTerminalDeviceDiscovery.phoenixTransceiverName;
 import static org.onosproject.drivers.odtn.openconfig.PhoenixTerminalDeviceDiscovery.phoenixOpticalChannelName;
@@ -123,7 +126,7 @@ public class PhoenixTerminalDeviceFlowRuleProgrammable
         Collection<FlowEntry> fetched = new HashSet<>();
 
         log.info("getFlowEntries device {} cache size {}", did(), getConnectionCache().size(did()));
-        if (getConnectionCache().size(did())==0) {
+        if (getConnectionCache().size(did()) == 0) {
             return fetched;
         }
 
@@ -447,7 +450,8 @@ public class PhoenixTerminalDeviceFlowRuleProgrammable
         sb.append("<frequency>" + (long) freq.asMHz() + "</frequency>");
         sb.append("<target-output-power>" + DEFAULT_TARGET_POWER + "</target-output-power>");
         sb.append("<operational-mode>" + DEFAULT_OPERATIONAL_MODE + "</operational-mode>");
-        sb.append("<line-als xmlns='http://nec.com/yang/nec-optical-openconfig-platform-optical-channel'>" + "NONE" + "</line-als>");
+        sb.append("<line-als xmlns='http://nec.com/yang/nec-optical-openconfig-platform-optical-channel'>"
+                + "NONE" + "</line-als>");
         sb.append("</config>");
         sb.append("</optical-channel>");
         sb.append("</component>");

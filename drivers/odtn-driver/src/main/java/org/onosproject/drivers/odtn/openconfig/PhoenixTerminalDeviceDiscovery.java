@@ -35,7 +35,11 @@ import org.onosproject.net.OcOperationalMode;
 import org.onosproject.net.optical.ocopmode.OcOperationalModesManager;
 import org.slf4j.Logger;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 
@@ -423,7 +427,7 @@ public class PhoenixTerminalDeviceDiscovery
 
                 ///Evaluate here additional sleep
 
-                if (attempt == 3 ) {
+                if (attempt == 3) {
                     throw new IllegalStateException(new NetconfException("Failed to retrieve version info.", e));
                 }
             }

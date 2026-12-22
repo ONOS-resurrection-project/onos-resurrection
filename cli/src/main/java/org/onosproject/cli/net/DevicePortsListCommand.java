@@ -60,8 +60,10 @@ public class DevicePortsListCommand extends DevicesListCommand {
     private boolean disabled = false;
 
     // === Added: strict single-port filter option
-    @Option(name = "-p", aliases = "--port", description = "Filter to a single port number (options must precede the device URI). Example: ports -p 11003 <uri>",
-    required = false, multiValued = false)
+    @Option(name = "-p", aliases = "--port",
+            description = "Filter to a single port number (options must precede the device URI). "
+                    + "Example: ports -p 11003 <uri>",
+            required = false, multiValued = false)
     private String portFilter;
 
     @Argument(index = 0, name = "uri", description = "Device ID",

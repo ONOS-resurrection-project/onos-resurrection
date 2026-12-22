@@ -223,14 +223,14 @@ public class OpticalRoadmIntentCompiler implements IntentCompiler<OpticalRoadmIn
         if (intent.src().deviceId().equals(intent.dst().deviceId())) {
             //Only one rule is needed
             TrafficSelector selector = DefaultTrafficSelector.builder()
-                    .matchInPort(reversePort(intent.dst().deviceId(),intent.dst().port()))
+                    .matchInPort(reversePort(intent.dst().deviceId(), intent.dst().port()))
                     .add(Criteria.matchLambda(intent.lambda()))
                     .add(Criteria.matchOchSignalType(intent.signalType()))
                     .build();
 
             TrafficTreatment treatment = DefaultTrafficTreatment.builder()
                     .add(Instructions.modL0Lambda(intent.lambda()))
-                    .setOutput(reversePort(intent.src().deviceId(),intent.src().port()))
+                    .setOutput(reversePort(intent.src().deviceId(), intent.src().port()))
                     .build();
 
             FlowRule rule = DefaultFlowRule.builder()
@@ -251,14 +251,14 @@ public class OpticalRoadmIntentCompiler implements IntentCompiler<OpticalRoadmIn
 
         for (Link link : Lists.reverse(intent.path().links())) {
             TrafficSelector selector = DefaultTrafficSelector.builder()
-                    .matchInPort(reversePort(current.deviceId(),current.port()))
+                    .matchInPort(reversePort(current.deviceId(), current.port()))
                     .add(Criteria.matchLambda(intent.lambda()))
                     .add(Criteria.matchOchSignalType(intent.signalType()))
                     .build();
 
             TrafficTreatment treatment = DefaultTrafficTreatment.builder()
                     .add(Instructions.modL0Lambda(intent.lambda()))
-                    .setOutput(reversePort(link.dst().deviceId(),link.dst().port()))
+                    .setOutput(reversePort(link.dst().deviceId(), link.dst().port()))
                     .build();
 
             FlowRule rule = DefaultFlowRule.builder()
@@ -277,14 +277,14 @@ public class OpticalRoadmIntentCompiler implements IntentCompiler<OpticalRoadmIn
 
         //Build the rule for the last ROADM
         TrafficSelector selector = DefaultTrafficSelector.builder()
-                .matchInPort(reversePort(current.deviceId(),current.port()))
+                .matchInPort(reversePort(current.deviceId(), current.port()))
                 .add(Criteria.matchLambda(intent.lambda()))
                 .add(Criteria.matchOchSignalType(intent.signalType()))
                 .build();
 
         TrafficTreatment treatment = DefaultTrafficTreatment.builder()
                 .add(Instructions.modL0Lambda(intent.lambda()))
-                .setOutput(reversePort(intent.src().deviceId(),intent.src().port()))
+                .setOutput(reversePort(intent.src().deviceId(), intent.src().port()))
                 .build();
 
         FlowRule rule = DefaultFlowRule.builder()

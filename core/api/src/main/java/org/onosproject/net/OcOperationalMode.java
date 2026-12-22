@@ -1,3 +1,18 @@
+/*
+ * Copyright 2025-present Open Networking Foundation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package org.onosproject.net;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -42,25 +57,25 @@ public class OcOperationalMode {
 
     private static final Logger log = getLogger(OcOperationalMode.class);
 
-    private static final Set<String> keysOpModeCaps = new HashSet<>(Arrays.asList(
+    private static final Set<String> KEYS_OP_MODE_CAPS = new HashSet<>(Arrays.asList(
             //operational-mode-capabilities.state
             "modulation-format", "bit-rate", "baud-rate", "optical-channel-spectrum-width",
             "min-tx-osnr", "min-rx-osnr", "min-input-power", "max-input-power", "max-chromatic-dispersion",
             "max-differential-group-delay", "max-polarization-dependent-loss"));
 
-    private static final Set<String> keysOpModeCapsFec = new HashSet<>(Arrays.asList(
+    private static final Set<String> KEYS_OP_MODE_CAPS_FEC = new HashSet<>(Arrays.asList(
             //operational-mode-capabilities.fec.state
             "fec-coding", "coding-overhead", "coding-gain", "pre-fec-ber-threshold"));
 
-    private static final Set<String> keysOpModeCapsPenalty = new HashSet<>(Arrays.asList(
+    private static final Set<String> KEYS_OP_MODE_CAPS_PENALTY = new HashSet<>(Arrays.asList(
             //operational-mode-capabilities.penalties.penalty.state
             "parameter-and-unit", "up-to-boundary", "penalty-value"));
 
-    private static final Set<String> keysOpModeCapsFilter = new HashSet<>(Arrays.asList(
+    private static final Set<String> KEYS_OP_MODE_CAPS_FILTER = new HashSet<>(Arrays.asList(
             //operational-mode-capabilities.filter.state
             "pulse-shaping-type"));
 
-    private static final Set<String> keysOpModeCapsConstraints = new HashSet<>(Arrays.asList(
+    private static final Set<String> KEYS_OP_MODE_CAPS_CONSTRAINTS = new HashSet<>(Arrays.asList(
             //optical-channel-config-value-constraints.state
             "min-central-frequency", "max-central-frequency", "grid-type", "adjustment-granularity",
             "min-channel-spacing", "min-output-power", "max-output-power"));
@@ -81,19 +96,19 @@ public class OcOperationalMode {
         modeId = random.nextInt(9999);
         modeType = "TRANSCEIVER_MODE_TYPE_EXPLICIT";
 
-        for (String s : keysOpModeCaps) {
+        for (String s : KEYS_OP_MODE_CAPS) {
             addOpModeCaps(s, String.valueOf(random.nextInt(100)));
         }
 
-        for (String s : keysOpModeCapsFec) {
+        for (String s : KEYS_OP_MODE_CAPS_FEC) {
             addOpModeCaps(s, String.valueOf(random.nextInt(100)));
         }
 
-        for (String s : keysOpModeCapsFilter) {
+        for (String s : KEYS_OP_MODE_CAPS_FILTER) {
             addOpModeCaps(s, String.valueOf(random.nextInt(100)));
         }
 
-        for (String s : keysOpModeCapsConstraints) {
+        for (String s : KEYS_OP_MODE_CAPS_CONSTRAINTS) {
             addOpModeCaps(s, String.valueOf(random.nextInt(100)));
         }
 
@@ -105,25 +120,29 @@ public class OcOperationalMode {
     }
 
     /**
-     * Create an OpMode with random description.
+     * Adds an operational mode capability leaf.
+     *
+     * @param key capability key
+     * @param value capability value
+     * @return true if the key is supported and added, false otherwise
      */
     public boolean addOpModeCaps(String key, String value) {
 
         log.info("OpMode {} adding leaf  {}-{}", modeId, key, value);
 
-        if (keysOpModeCaps.contains(key)) {
+        if (KEYS_OP_MODE_CAPS.contains(key)) {
             opModeCaps.put(key, value);
             return true;
         }
-        if (keysOpModeCapsFec.contains(key)) {
+        if (KEYS_OP_MODE_CAPS_FEC.contains(key)) {
             opModeCapsFec.put(key, value);
             return true;
         }
-        if (keysOpModeCapsFilter.contains(key)) {
+        if (KEYS_OP_MODE_CAPS_FILTER.contains(key)) {
             opModeCapsFilter.put(key, value);
             return true;
         }
-        if (keysOpModeCapsConstraints.contains(key)) {
+        if (KEYS_OP_MODE_CAPS_CONSTRAINTS.contains(key)) {
             opModeCapsConstraints.put(key, value);
             return true;
         }
@@ -162,7 +181,7 @@ public class OcOperationalMode {
             deviceNode.put("id", deviceId.toString());
             devices.add(deviceNode);
         }
-        ocOperationalMode.putPOJO("supporting-devices",devices);
+        ocOperationalMode.putPOJO("supporting-devices", devices);
 
         ocOperationalMode.put("operational-mode-capabilities", opModeCaps);
         ocOperationalMode.put("fec", opModeCapsFec);
@@ -175,28 +194,31 @@ public class OcOperationalMode {
 
     /**
      * Decode a json description of an OpenConfig Operational Mode.
+     *
+     * @param node JSON object node
+     * @return decoded operational mode
      */
-    static public OcOperationalMode decodeFromJson(ObjectNode node) {
+    public static OcOperationalMode decodeFromJson(ObjectNode node) {
 
-        OcOperationalMode opMode = new OcOperationalMode(node.get("mode-id").asInt(),node.get("mode-type").asText());
+        OcOperationalMode opMode = new OcOperationalMode(node.get("mode-id").asInt(), node.get("mode-type").asText());
 
         JsonNode opModeCapsJson = node.get("operational-mode-capabilities");
-        for (String key : keysOpModeCaps) {
+        for (String key : KEYS_OP_MODE_CAPS) {
             opMode.addOpModeCaps(key, opModeCapsJson.get(key).asText());
         }
 
         JsonNode opModeCapsFecJson = node.get("fec");
-        for (String key : keysOpModeCapsFec) {
+        for (String key : KEYS_OP_MODE_CAPS_FEC) {
             opMode.addOpModeCaps(key, opModeCapsFecJson.get(key).asText());
         }
 
         JsonNode opModeCapsFilterJson = node.get("filter");
-        for (String key : keysOpModeCapsFilter) {
+        for (String key : KEYS_OP_MODE_CAPS_FILTER) {
             opMode.addOpModeCaps(key, opModeCapsFilterJson.get(key).asText());
         }
 
         JsonNode opModeCapsConstraintsJson = node.get("optical-channel-config-value-constraints");
-        for (String key : keysOpModeCapsConstraints) {
+        for (String key : KEYS_OP_MODE_CAPS_CONSTRAINTS) {
             opMode.addOpModeCaps(key, opModeCapsConstraintsJson.get(key).asText());
         }
 
@@ -214,33 +236,36 @@ public class OcOperationalMode {
 
     /**
      * Decode a xml description of an OpenConfig Operational Mode.
+     *
+     * @param mode XML hierarchical configuration
+     * @return decoded operational mode
      */
-    static public OcOperationalMode decodeFromXml(HierarchicalConfiguration mode) {
+    public static OcOperationalMode decodeFromXml(HierarchicalConfiguration mode) {
         int id = Integer.decode(mode.getString("state/mode-id"));
         String type = mode.getString("state/mode-type");
 
         OcOperationalMode opMode = new OcOperationalMode(id, type);
 
         log.debug("STEP 1 keysOpModeCaps");
-        for (String key : keysOpModeCaps) {
+        for (String key : KEYS_OP_MODE_CAPS) {
             opMode.addOpModeCaps(key, mode.getString(
                     "explicit-mode/operational-mode-capabilities/state/" + key));
         }
 
         log.debug("STEP 2 keysOpModeCapsFec");
-        for (String key : keysOpModeCapsFec) {
+        for (String key : KEYS_OP_MODE_CAPS_FEC) {
             opMode.addOpModeCaps(key, mode.getString(
                     "explicit-mode/operational-mode-capabilities/fec/state/" + key));
         }
 
         log.debug("STEP 3 keysOpModeCapsFilter");
-        for (String key : keysOpModeCapsFilter) {
+        for (String key : KEYS_OP_MODE_CAPS_FILTER) {
             opMode.addOpModeCaps(key, mode.getString(
                     "explicit-mode/operational-mode-capabilities/filter/state/" + key));
         }
 
         log.debug("STEP 4 keysOpModeCapsConstraints");
-        for (String key : keysOpModeCapsConstraints) {
+        for (String key : KEYS_OP_MODE_CAPS_CONSTRAINTS) {
             opMode.addOpModeCaps(key, mode.getString(
                     "explicit-mode/optical-channel-config-value-constraints/state/" + key));
         }
